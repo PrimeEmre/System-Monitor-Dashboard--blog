@@ -57,7 +57,7 @@ The design principle is simple: **each language handles the job it does best.**
 
 ```mermaid
 flowchart LR
-    A["psutil<br/>Hardware Telemetry"] -->|live stats| B["sever.py<br/>Flask API"]
+    A["psutil<br/>Hardware Telemetry"] -->|live stats| B["server.py<br/>Flask API"]
     B -->|JSON| C["Browser<br/>HTML / CSS / JS"]
     B -->|subprocess| D["pulsebrain<br/>C Engine"]
     D -->|verdict + advice| B
@@ -69,7 +69,7 @@ flowchart LR
 **Request flow**
 
 1. The browser polls `/api/stats` once per second.
-2. `sever.py` reads hardware counters with `psutil` and aggregates disk across all local drives.
+2. `server.py` reads hardware counters with `psutil` and aggregates disk across all local drives.
 3. The numbers are handed to the C engine as `VERDICT <cpu> <mem> <disk> <uptime>`; it returns JSON with a health level, uptime string, and advice list.
 4. The browser renders the cards, the chart, and the verdict badge.
 5. Separately, `/api/report` returns a CrewAI report, cached for 10 minutes to limit billed executions.
@@ -89,12 +89,10 @@ System-Monitor-Dashboard/
 ├── static/
 │   ├── style.css         # dark theme, animations, fix button
 │   └── script.js         # polling, canvas chart, markdown renderer
-├── sever.py              # Flask app: UI + JSON APIs
+├── server.py              # Flask app: UI + JSON APIs
 ├── .env.example          # copy to .env and fill in API_URL and TOKEN (.env is git-ignored)
 └── .gitignore
 ```
-
-> `sever.py` is the actual entry point filename in this repository (note the spelling). Run it as `python sever.py`.
 
 ---
 
@@ -128,7 +126,7 @@ Both are read from the environment only — never hardcoded. If either is missin
 
 ### 2. Build the C engine
 
-`sever.py` compiles `engine/engine.c` automatically on first run when a compiler is on `PATH`. To build it yourself:
+`server.py` compiles `engine/engine.c` automatically on first run when a compiler is on `PATH`. To build it yourself:
 
 ```bash
 # Windows (MinGW-w64)
@@ -141,7 +139,7 @@ gcc -O2 -o engine/pulsebrain engine/engine.c
 ### 3. Run
 
 ```bash
-python sever.py
+python server.py
 ```
 
 Open **http://127.0.0.1:5000**
@@ -217,7 +215,7 @@ If the call fails, times out, or credentials are absent, `_builtin_report()` pro
 | Badge shows `unknown` | C engine missing or failed to build | Install `gcc`, or build manually into `engine/` |
 | Report source is `fallback` | `API_URL` / `TOKEN` missing, or the crew call failed | Check `.env` and that the deployment is reachable |
 | `ModuleNotFoundError: psutil` | Dependencies not installed | `pip install flask psutil python-dotenv requests` |
-| Port 5000 already in use | Another server is running | Stop it, or change `port=` in `sever.py` |
+| Port 5000 already in use | Another server is running | Stop it, or change `port=` in `server.py` |
 | Fix button reports 0 MB freed | Memory was already trimmed recently | Expected — Windows re-trims only reclaimable pages |
 
 ---
