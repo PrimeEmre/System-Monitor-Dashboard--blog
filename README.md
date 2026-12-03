@@ -90,7 +90,8 @@ System-Monitor-Dashboard/
 │   ├── style.css         # dark theme, animations, fix button
 │   └── script.js         # polling, canvas chart, markdown renderer
 ├── sever.py              # Flask app: UI + JSON APIs
-└── .env                  # API_URL and TOKEN (read at startup)
+├── .env.example          # copy to .env and fill in API_URL and TOKEN (.env is git-ignored)
+└── .gitignore
 ```
 
 > `sever.py` is the actual entry point filename in this repository (note the spelling). Run it as `python sever.py`.
@@ -111,7 +112,7 @@ pip install flask psutil python-dotenv requests
 
 ### 1. Configure the environment
 
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` in the project root and fill in the two values (leave them empty to use the built-in analyst):
 
 ```ini
 API_URL=https://your-org.crewai.com
@@ -223,6 +224,6 @@ If the call fails, times out, or credentials are absent, `_builtin_report()` pro
 
 ## Notes
 
-* `.env` holds live credentials and should be git-ignored — add it to `.gitignore` and keep only placeholder values in any committed template.
+* `.env` holds live credentials and is git-ignored. Only `.env.example` (empty values) is committed. Never commit a real token.
 * The Fix button's RAM step uses the Windows `EmptyWorkingSet` API and is a no-op on other platforms; the CPU step uses `psutil` priority classes and works cross-platform.
 * `reports/latest_report.md` is optional — create the `reports/` folder if you want to pin a fixed report.

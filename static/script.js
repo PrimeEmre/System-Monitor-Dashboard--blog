@@ -225,7 +225,7 @@ async function loadReport() {
     body.innerHTML = renderMarkdown(d.report);
     document.getElementById("report-source").textContent =
       d.source === "crew" ? "source: CrewAI workflow"
-      : d.source === "crewai" ? "source: CrewAI agents (in-process)"
+      : d.source === "crewai" ? "source: CrewAI crew"
       : d.source === "fallback" ? "source: built-in analyst (no API key yet)"
       : "source: error";
     document.getElementById("report-updated").textContent =
